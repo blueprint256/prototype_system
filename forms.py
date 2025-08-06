@@ -1,0 +1,46 @@
+from flask_wtf import FlaskForm
+from wtforms import StringField, SubmitField, SelectField, PasswordField, TextAreaField
+from wtforms.validators import DataRequired, Email, EqualTo, Length,Optional , URL
+
+class UserForm(FlaskForm):
+    username = StringField('Username', validators=[DataRequired()])
+    first_name = StringField('First Name', validators=[DataRequired()])
+    last_name = StringField('Last Name', validators=[DataRequired()])
+    email = StringField('Email', validators=[DataRequired(), Email()])
+    role = SelectField('Role', choices=[
+        ('system', 'System'),
+        ('design', 'Design'),
+        ('marketeer', 'Marketeer'),
+        ('client', 'Client')
+    ], validators=[DataRequired()])
+    submit = SubmitField('Add User')
+
+class SignUpForm(FlaskForm):
+    username = StringField('Username', validators=[DataRequired(), Length(min=3)])
+    email = StringField('Email', validators=[DataRequired(), Email()])
+    password = PasswordField('Password', validators=[DataRequired(), Length(min=6)])
+    confirm_password = PasswordField('Confirm Password', validators=[DataRequired(), EqualTo('password')])
+    submit = SubmitField('Sign Up')
+
+class LoginForm(FlaskForm):
+    email = StringField('Email', validators=[DataRequired(), Email()])
+    password = PasswordField('Password', validators=[DataRequired()])
+    submit = SubmitField('Login')
+
+class FeedbackForm(FlaskForm):
+    campaign_title = StringField('Campaign Title', validators=[DataRequired(), Length(min=3, max=100)])
+    details = TextAreaField('Product & Campaign Details', validators=[DataRequired(), Length(min=10)])
+    submit = SubmitField('Submit Feedback')
+
+class ProjectForm(FlaskForm):
+    campaign_name = StringField('Campaign Name', validators=[DataRequired()])
+    details = TextAreaField('Details', validators=[Optional()])
+    generated_slogan = TextAreaField('Generated Slogan', validators=[Optional()])
+    image_url = StringField('Image URL', validators=[Optional(), URL(require_tld=True, message='Invalid URL')])
+
+    # These choices will be set dynamically in the view before rendering
+    designer = SelectField('Designer', coerce=int, validators=[DataRequired()])
+    marketeer = SelectField('Marketeer', coerce=int, validators=[DataRequired()])
+    client = SelectField('Client', coerce=int, validators=[DataRequired()])
+
+    submit = SubmitField('Create Project')

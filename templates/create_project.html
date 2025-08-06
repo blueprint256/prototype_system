@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container d-flex justify-content-center">
+    <div class="col-md-8 col-lg-7">
+        <h2 class="my-4 text-center">Create New Project</h2>
+
+        <form method="POST" class="p-4 bg-white border rounded shadow-sm">
+            {{ form.hidden_tag() }}
+
+            <div class="mb-3">
+                {{ form.campaign_name.label(class="form-label") }}
+                {{ form.campaign_name(class="form-control", placeholder="Enter campaign name") }}
+            </div>
+
+            <div class="mb-3">
+                {{ form.details.label(class="form-label") }}
+                {{ form.details(class="form-control", rows=4, placeholder="Enter campaign details") }}
+            </div>
+
+            <div class="mb-3">
+                {{ form.generated_slogan.label(class="form-label") }}
+                {{ form.generated_slogan(class="form-control", rows=2, placeholder="Enter generated slogan") }}
+            </div>
+
+            <div class="mb-3">
+                {{ form.image_url.label(class="form-label") }}
+                {{ form.image_url(class="form-control", placeholder="Enter image URL") }}
+            </div>
+
+            <div class="mb-3">
+                {{ form.designer.label(class="form-label") }}
+                {{ form.designer(class="form-select") }}
+            </div>
+
+            <div class="mb-3">
+                {{ form.marketeer.label(class="form-label") }}
+                {{ form.marketeer(class="form-select") }}
+            </div>
+
+            <div class="mb-3">
+                {{ form.client.label(class="form-label") }}
+                {{ form.client(class="form-select") }}
+            </div>
+
+            <div class="text-center">
+                {{ form.submit(class="btn btn-primary px-4") }}
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

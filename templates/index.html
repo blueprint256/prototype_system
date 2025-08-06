@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container my-4">
+  <h2 class="text-center mb-4">Project Dashboard</h2>
+
+  <div class="row g-4">
+
+    <!-- Hardcoded example project cards -->
+    <div class="col-sm-6 col-md-4 col-lg-3">
+      <div class="card h-100 shadow-sm">
+        <img src="https://via.placeholder.com/300x180" class="card-img-top" alt="Eco Shoes Launch">
+        <div class="card-body d-flex flex-column">
+          <h5 class="card-title">Eco Shoes Launch</h5>
+          <p class="card-text flex-grow-1">Launching eco-friendly sneakers for summer 2025...</p>
+          <p class="mb-1"><strong>Slogan:</strong> Step Lightly, Live Green!</p>
+          <p class="mb-1"><strong>Designer:</strong> Alice Johnson</p>
+          <p class="mb-1"><strong>Marketeer:</strong> Mark Smith</p>
+          <p class="mb-0"><strong>Client:</strong> Client Corp</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-sm-6 col-md-4 col-lg-3">
+      <div class="card h-100 shadow-sm">
+        <img src="https://via.placeholder.com/300x180" class="card-img-top" alt="Smart Home Campaign">
+        <div class="card-body d-flex flex-column">
+          <h5 class="card-title">Smart Home Campaign</h5>
+          <p class="card-text flex-grow-1">Introducing smart lighting solutions for modern homes...</p>
+          <p class="mb-1"><strong>Slogan:</strong> Brighten Your Life, Effortlessly</p>
+          <p class="mb-1"><strong>Designer:</strong> Bob Lee</p>
+          <p class="mb-1"><strong>Marketeer:</strong> Jenna Davis</p>
+          <p class="mb-0"><strong>Client:</strong> HomeTech Ltd</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dynamic project cards -->
+    {% if projects %}
+      {% for project in projects %}
+      <div class="col-sm-6 col-md-4 col-lg-3">
+        <div class="card h-100 shadow-sm">
+          {% if project.image_url %}
+          <img src="{{ project.image_url }}" class="card-img-top" alt="{{ project.campaign_name }}">
+          {% else %}
+          <img src="https://via.placeholder.com/300x180?text=No+Image" class="card-img-top" alt="No image available">
+          {% endif %}
+          <div class="card-body d-flex flex-column">
+            <h5 class="card-title">{{ project.campaign_name }}</h5>
+            <p class="card-text flex-grow-1">{{ project.details or 'No description' }}</p>
+            <p class="mb-1"><strong>Slogan:</strong> {{ project.generated_slogan or '—' }}</p>
+            <p class="mb-1">
+              <strong>Designer:</strong>
+              {% if project.designer and project.designer.role == 'design' %}
+                {{ project.designer.first_name }} {{ project.designer.last_name }}
+              {% else %}
+                —
+              {% endif %}
+            </p>
+            <p class="mb-1">
+              <strong>Marketeer:</strong>
+              {% if project.marketeer and project.marketeer.role == 'marketeer' %}
+                {{ project.marketeer.first_name }} {{ project.marketeer.last_name }}
+              {% else %}
+                —
+              {% endif %}
+            </p>
+            <p class="mb-0">
+              <strong>Client:</strong>
+              {% if project.client and project.client.role == 'client' %}
+                {{ project.client.first_name }} {{ project.client.last_name }}
+              {% else %}
+                —
+              {% endif %}
+            </p>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="col-12">
+        <p class="text-center text-muted">No projects found.</p>
+      </div>
+    {% endif %}
+
+  </div>
+</div>
+{% endblock %}
