@@ -9,14 +9,18 @@ class UserForm(FlaskForm):
     email = StringField('Email', validators=[DataRequired(), Email()])
     role = SelectField('Role', choices=[
         ('system', 'System'),
-        ('design', 'Design'),
+        ('designer', 'Design'),
         ('marketeer', 'Marketeer'),
         ('client', 'Client')
     ], validators=[DataRequired()])
     submit = SubmitField('Add User')
 
+
+#Sign up form
 class SignUpForm(FlaskForm):
     username = StringField('Username', validators=[DataRequired(), Length(min=3)])
+    first_name=StringField('First Name',validators=[DataRequired()])
+    last_name=StringField('Last Name',validators=[DataRequired()])
     email = StringField('Email', validators=[DataRequired(), Email()])
     password = PasswordField('Password', validators=[DataRequired(), Length(min=6)])
     confirm_password = PasswordField('Confirm Password', validators=[DataRequired(), EqualTo('password')])
@@ -44,3 +48,13 @@ class ProjectForm(FlaskForm):
     client = SelectField('Client', coerce=int, validators=[DataRequired()])
 
     submit = SubmitField('Create Project')
+
+class ChangePasswordForm(FlaskForm):
+    email = StringField('Email', validators=[DataRequired(), Email()])
+    current_password = PasswordField('Current Password', validators=[DataRequired()])
+    new_password = PasswordField('New Password', validators=[DataRequired()])
+    confirm_new_password = PasswordField('Confirm New Password', validators=[
+        DataRequired(),
+        EqualTo('new_password', message='Passwords must match.')
+    ])
+    submit = SubmitField('Update Password')

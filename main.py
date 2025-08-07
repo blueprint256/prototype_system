@@ -4,7 +4,9 @@ from dotenv import load_dotenv
 import os
 import psycopg2
 from models import User,Project
-from forms import UserForm,LoginForm,SignUpForm,FeedbackForm ,ProjectForm
+from forms import UserForm, LoginForm, SignUpForm, FeedbackForm, ProjectForm, ChangePasswordForm
+from flask_login import current_user,LoginManager,login_user,logout_user,login_required
+from utils import send_email,body,generate_temp_password
 
 load_dotenv()
 app = Flask(__name__)
@@ -14,13 +16,24 @@ app.config["SQLALCHEMY_DATABASE_URI"]=os.getenv("DATABASE_URI")
 
 db.init_app(app)
 
+login_manager= LoginManager()
+login_manager.init_app(app)
+login_manager.login_view="login"
+
+@login_manager.user_loader
+def load_user(user_id):
+    return User.query.get(int(user_id))
+
+
 @app.route("/")
+@login_required
 def index():
     projects = Project.query.all()
     return render_template('index.html', projects=projects)
 
 
 @app.route('/add_user', methods=['GET', 'POST'])
+@login_required
 def add_user():
     form = UserForm()
     if form.validate_on_submit():
@@ -31,31 +44,24 @@ def add_user():
             email=form.email.data,
             role=form.role.data
         )
+        temp_password = generate_temp_password(10)
+        new_user.set_password(temp_password)
+        new_user.create_password=True
         db.session.add(new_user)
-        db.session.commit()
-        flash('User added successfully!', 'success')
-        return redirect(url_for('add_user'))
+        try:
+            db.session.commit()
+            email_body=body(f"{form.first_name.data}",temp_password)
+            send_email("Welcome to blueprint marketing.",form.email.data,email_body)
+            flash('User added successfully!', 'success')
+            return redirect(url_for("add_user"))
+        except Exception as e:
+            flash(f'User could not be added! {e}', 'danger')
+            return redirect(url_for('add_user'))
     return render_template('add_user.html', form=form)
 
-@app.route('/signup', methods=['GET', 'POST'])
-def signup():
-    form = SignUpForm()
-    if form.validate_on_submit():
-        # TODO: Add logic to create a new user
-        flash("Account created successfully!", "success")
-        return redirect(url_for('login'))
-    return render_template('signup.html', form=form)
-
-@app.route('/login', methods=['GET', 'POST'])
-def login():
-    form = LoginForm()
-    if form.validate_on_submit():
-        # TODO: Add login validation logic
-        flash("Login successful!", "success")
-        return redirect(url_for('index'))
-    return render_template('login.html', form=form)
 
 @app.route('/feedback', methods=['GET', 'POST'])
+@login_required
 def feedback():
     form = FeedbackForm()
     if form.validate_on_submit():
@@ -65,6 +71,7 @@ def feedback():
     return render_template('feedback.html', form=form)
 
 @app.route('/create_project', methods=['GET', 'POST'])
+@login_required
 def create_project():
     form = ProjectForm()
 
@@ -95,10 +102,85 @@ def create_project():
 
     return render_template('create_project.html', form=form)
 
+
+
+
+
+
 @app.route('/project_sheet')
+@login_required
 def project_sheet():
     projects = Project.query.all()
     return render_template('project_sheet.html', projects=projects)
+
+@app.route('/signup', methods=['GET', 'POST'])
+def signup():
+    form = SignUpForm()
+    if form.validate_on_submit():
+        # TODO: Add logic to create a new user
+        flash("Account created successfully!", "success")
+        user = User(username=form.username.data,first_name=form.first_name.data,last_name=form.last_name.data,email=form.email.data)
+        #setting the password hash
+        user.set_password(form.password.data)
+        db.session.add(user)
+
+        try:
+            db.session.commit()
+            flash(f"User successfully created")
+            return redirect(url_for("login"))
+        except Exception as e:
+            flash(f"There was an error: {e} when registering the user.")
+            return redirect(url_for('register'))
+
+    return render_template('signup.html', form=form)
+
+
+@app.route('/login', methods=['GET', 'POST'])
+def login():
+    form = LoginForm()
+    if form.validate_on_submit():
+        user = User.query.filter_by(email=form.email.data).first()
+        if user and user.create_password == True:
+            return redirect(url_for("new_user_login"))
+        else:
+            if user and user.check_password(form.password.data):
+                login_user(user,remember=True)
+                flash("Login successful!", "success")
+                return redirect(url_for('index'))
+            else:
+                flash("Invalid email or password", "danger")
+                return redirect(url_for('login'))
+
+    return render_template('login.html', form=form)
+
+
+@app.route("/new_user_login",methods=["GET","POST"])
+def new_user_login():
+    form = ChangePasswordForm()
+    user = User.query.filter_by(email=form.email.data).first()
+    if user and user.check_password(form.current_password.data):
+        user.create_password =False
+        user.set_password(form.new_password.data)
+        db.session.add(user)
+        try:
+            db.session.commit()
+            login_user(user,remember=True)
+            flash("User successfully added!","success")
+            return redirect(url_for("index"))
+        except Exception as e:
+            db.session.rollback()
+            flash(f"There was an error: {e}","danger")
+            return redirect(url_for("new_user_login"))
+
+
+    return render_template("new_user_login.html",form=form)
+
+@app.route('/logout')
+@login_required
+def logout():
+    logout_user()
+    flash("You have been logged out.")
+    return redirect(url_for('login'))
 
 if __name__ == "__main__":
     with app.app_context():

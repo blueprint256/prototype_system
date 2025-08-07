@@ -21,37 +21,62 @@
 </head>
 <body>
 
-<div class="container">
-    <!-- Header -->
-    <header class="d-flex flex-wrap align-items-center justify-content-center justify-content-md-between py-3 mb-4 border-bottom">
-        <div class="col-md-3 mb-2 mb-md-0">
-            <a href="/" class="d-inline-flex link-body-emphasis text-decoration-none">
-                <svg class="bi" width="40" height="32" role="img" aria-label="Bootstrap">
-                    <use xlink:href="#bootstrap"></use>
-                </svg>
-                <span class="fs-4 fw-bold ms-2">Blueprint</span>
-            </a>
+<!-- Responsive Navbar -->
+<nav class="navbar navbar-expand-md navbar-light bg-white border-bottom">
+    <div class="container">
+        <!-- Branding -->
+        <a class="navbar-brand fw-bold" href="/">Blueprint</a>
+
+        <!-- Toggler/collapsing button for mobile -->
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar"
+                aria-controls="mainNavbar" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        {% if current_user.is_authenticated %}
+        <!-- Collapsible content -->
+        <div class="collapse navbar-collapse" id="mainNavbar">
+            <!-- Navigation links -->
+            <ul class="navbar-nav me-auto mb-2 mb-md-0">
+                <li class="nav-item">
+                    <a class="nav-link {% if request.endpoint == 'index' %}active{% endif %}"
+                       href="{{ url_for('index') }}">Dashboard</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('project_sheet') }}">Project Sheet</a>
+                </li>
+                {% if current_user.role == "client" %}
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('feedback') }}">Feedback</a>
+                </li>
+                {% endif %}
+                {% if current_user.role == "system" %}
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('add_user') }}">Settings</a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('create_project') }}">Create Project</a>
+                </li>
+                {% endif %}
+            </ul>
+            {% endif %}
+            <!-- Authentication buttons -->
+            {% if current_user.is_authenticated %}
+            <div class="d-flex">
+                <a href="{{ url_for('logout') }}" class="btn btn-primary">Log out</a>
+            </div>
+            {% else %}
+            <div class="d-flex">
+                <a href="{{ url_for('login') }}" class="btn btn-outline-primary me-2">Login</a>
+                <a href="{{ url_for('signup') }}" class="btn btn-primary">Sign-up</a>
+            </div>
+            {% endif %}
         </div>
+    </div>
+</nav>
 
-        <!-- Nav -->
-        <ul class="nav col-12 col-md-auto mb-2 justify-content-center mb-md-0">
-            <li><a href="{{ url_for('index') }}" class="nav-link px-2 link-secondary">Dashboard</a></li>
-            <li><a href="{{ url_for('project_sheet') }}" class="nav-link px-2">Project Sheet</a></li>
-            <li><a href="{{ url_for('feedback') }}" class="nav-link px-2">Feedback</a></li>
-            <li><a href="{{ url_for('add_user') }}" class="nav-link px-2">Settings</a></li>
-            <li><a href="{{ url_for('create_project') }}" class="nav-link px-2">Create project</a></li>
-        </ul>
-
-        <!-- Auth Buttons -->
-        <div class="col-md-3 text-end">
-            <a href="{{ url_for('login') }}" class="btn btn-outline-primary me-2">Login</a>
-            <a href="{{ url_for('signup') }}" class="btn btn-primary">Sign-up</a>
-        </div>
-
-    </header>
-</div>
-
-<!-- Main Content Area with Padding -->
+<!-- Main Content Area -->
 <main class="container">
     {% block content %}
     {% endblock %}
