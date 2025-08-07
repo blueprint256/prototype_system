@@ -1,5 +1,6 @@
 from flask_wtf import FlaskForm
-from wtforms import StringField, SubmitField, SelectField, PasswordField, TextAreaField
+from flask_wtf.file import FileAllowed
+from wtforms import StringField, SubmitField, SelectField, PasswordField, TextAreaField, FileField
 from wtforms.validators import DataRequired, Email, EqualTo, Length,Optional , URL
 
 class UserForm(FlaskForm):
@@ -43,9 +44,9 @@ class ProjectForm(FlaskForm):
     image_url = StringField('Image URL', validators=[Optional(), URL(require_tld=True, message='Invalid URL')])
 
     # These choices will be set dynamically in the view before rendering
-    designer = SelectField('Designer', coerce=int, validators=[DataRequired()])
-    marketeer = SelectField('Marketeer', coerce=int, validators=[DataRequired()])
-    client = SelectField('Client', coerce=int, validators=[DataRequired()])
+    designer = SelectField('Designer', coerce=int, validators=[Optional()])
+    marketeer = SelectField('Marketeer', coerce=int, validators=[Optional()])
+    client = SelectField('Client', coerce=int, validators=[Optional()])
 
     submit = SubmitField('Create Project')
 
@@ -58,3 +59,13 @@ class ChangePasswordForm(FlaskForm):
         EqualTo('new_password', message='Passwords must match.')
     ])
     submit = SubmitField('Update Password')
+
+class ProjectUpdateForm(FlaskForm):
+    suggested_slogan = TextAreaField('Suggested Slogan')
+    img_design = FileField('Upload Design Image', validators=[FileAllowed(['jpg', 'jpeg', 'png'])])
+    status = SelectField('Project Status', choices=[
+        ('pending', 'Pending'),
+        ('in progress', 'In Progress'),
+        ('finished', 'Finished')
+    ])
+    submit = SubmitField('Update')

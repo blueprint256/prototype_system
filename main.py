@@ -4,7 +4,7 @@ from dotenv import load_dotenv
 import os
 import psycopg2
 from models import User,Project
-from forms import UserForm, LoginForm, SignUpForm, FeedbackForm, ProjectForm, ChangePasswordForm
+from forms import UserForm, LoginForm, SignUpForm, FeedbackForm, ProjectForm, ChangePasswordForm, ProjectUpdateForm
 from flask_login import current_user,LoginManager,login_user,logout_user,login_required
 from utils import send_email,body,generate_temp_password
 
@@ -66,6 +66,17 @@ def feedback():
     form = FeedbackForm()
     if form.validate_on_submit():
         # TODO: use the campaign_title and details to generate project logic
+        if form.validate_on_submit():
+            project = Project(campaign_name=form.campaign_title.data,details=form.details.data,client_id=current_user.id)
+            db.session.add(project)
+            try:
+                db.session.commit()
+                flash("Project successfully created","success")
+                return redirect(url_for("feedback"))
+            except Exception as e:
+                db.session.rollback()
+                flash(f"Project could not be created. Failed with error: {e}")
+                return redirect(url_for("feedback"))
         flash('Thank you for your feedback! A campaign project will be generated shortly.', 'success')
         return redirect(url_for('feedback'))
     return render_template('feedback.html', form=form)
@@ -112,6 +123,16 @@ def create_project():
 def project_sheet():
     projects = Project.query.all()
     return render_template('project_sheet.html', projects=projects)
+
+
+# project details route
+@app.route("/project_detail/<int:project_id>")
+def project_detail(project_id):
+    project= Project.query.get(project_id)
+    form = ProjectUpdateForm()
+    return render_template("project_details.html",form=form,project=project)
+
+
 
 @app.route('/signup', methods=['GET', 'POST'])
 def signup():
@@ -181,6 +202,7 @@ def logout():
     logout_user()
     flash("You have been logged out.")
     return redirect(url_for('login'))
+
 
 if __name__ == "__main__":
     with app.app_context():
