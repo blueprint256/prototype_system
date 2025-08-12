@@ -23,28 +23,28 @@
                         <h6 class="card-title fw-bold mb-1">{{ project.campaign_name }}</h6>
                         <p class="card-text text-muted mb-2" style="font-size: 0.85rem;">{{ project.details or 'No
                             description available.' }}</p>
-                        <p class="mb-1"><strong>Slogan:</strong> {{ project.generated_slogan or '—' }}</p>
-                        <p class="mb-1"><strong>Designer:</strong>
-                            {% if project.designer and project.designer.role == 'design' %}
-                            {{ project.designer.first_name }} {{ project.designer.last_name }}
-                            {% else %}
-                            —
-                            {% endif %}
-                        </p>
-                        <p class="mb-1"><strong>Marketeer:</strong>
-                            {% if project.marketeer and project.marketeer.role == 'marketeer' %}
-                            {{ project.marketeer.first_name }} {{ project.marketeer.last_name }}
-                            {% else %}
-                            —
-                            {% endif %}
-                        </p>
-                        <p class="mb-0"><strong>Client:</strong>
-                            {% if project.client and project.client.role == 'client' %}
-                            {{ project.client.first_name }} {{ project.client.last_name }}
-                            {% else %}
-                            —
-                            {% endif %}
-                        </p>
+<!--                        <p class="mb-1"><strong>Slogan:</strong> {{ project.generated_slogan or '—' }}</p>-->
+<!--                        <p class="mb-1"><strong>Designer:</strong>-->
+<!--                            {% if project.designer and project.designer.role == 'design' %}-->
+<!--                            {{ project.designer.first_name }} {{ project.designer.last_name }}-->
+<!--                            {% else %}-->
+<!--                            —-->
+<!--                            {% endif %}-->
+<!--                        </p>-->
+<!--                        <p class="mb-1"><strong>Marketeer:</strong>-->
+<!--                            {% if project.marketeer and project.marketeer.role == 'marketeer' %}-->
+<!--                            {{ project.marketeer.first_name }} {{ project.marketeer.last_name }}-->
+<!--                            {% else %}-->
+<!--                            —-->
+<!--                            {% endif %}-->
+<!--                        </p>-->
+<!--                        <p class="mb-0"><strong>Client:</strong>-->
+<!--                            {% if project.client and project.client.role == 'client' %}-->
+<!--                            {{ project.client.first_name }} {{ project.client.last_name }}-->
+<!--                            {% else %}-->
+<!--                            —-->
+<!--                            {% endif %}-->
+<!--                        </p>-->
                     </div>
                 </div>
             </a>

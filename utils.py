@@ -4,6 +4,8 @@ from email.message import EmailMessage
 from dotenv import load_dotenv
 import secrets
 import string
+import cloudinary
+import cloudinary.uploader
 
 # Load credentials from .env file
 load_dotenv()
@@ -11,6 +13,12 @@ load_dotenv()
 EMAIL_ADDRESS = os.getenv("EMAIL_USER")
 EMAIL_PASSWORD = os.getenv("EMAIL_PASS")
 
+cloudinary.config(
+    cloud_name = os.getenv('CLOUD_NAME'),
+    api_key = os.getenv('CLOUD_API_KEY'),
+    api_secret = os.getenv('CLOUD_API_SECRET'),
+    secure = True
+)
 
 def send_email(subject, recipient, body):
     msg = EmailMessage()

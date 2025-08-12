@@ -4,55 +4,130 @@
 <div class="container my-5">
     <h2 class="mb-4 text-center">Project Details</h2>
 
-    <div class="card shadow-sm p-4 mb-5">
-        <div class="row">
-            <!-- Project Info -->
-            <div class="col-12 col-lg-6 mb-4">
-                <h4>{{ project.campaign_name }}</h4>
-                <p><strong>Description:</strong> {{ project.details }}</p>
-
-                {% if project.generated_slogan %}
-                    <p><strong>Generated Slogan:</strong> {{ project.generated_slogan }}</p>
-                {% endif %}
-
-                {% if project.image_url %}
-                    <p><strong>Generated Image:</strong></p>
-                    <img src="{{ project.image_url }}" class="img-fluid rounded border" alt="Generated Image">
-                {% else %}
-                    <p><strong>Generated Image:</strong></p>
-                    <img src="https://cdn.pixabay.com/photo/2025/07/15/04/01/grapefruit-9715105_1280.jpg" class="img-fluid rounded border" alt="Generated Image">
-                {% endif %}
+    <!-- Main info row -->
+    <div class="row g-4 align-items-start mb-5">
+        <!-- Left column: Designer Image + Project Team stacked neatly -->
+        <div class="col-12 col-md-5 d-flex flex-column">
+            <div class="card border-primary shadow-sm" style="max-width: 100%; background: #f8f9fa;">
+                <div class="card-header bg-primary text-white text-center">
+                    <h5 class="mb-0">Designer Submitted Design</h5>
+                </div>
+                <div class="card-body d-flex align-items-center justify-content-center" style="min-height: 0; padding: 1rem;">
+                    {% if project.img_design %}
+                    <img src="{{ project.img_design }}" alt="Design Image" class="img-fluid"
+                         style="max-height: 100%; max-width: 100%; object-fit: cover;">
+                    {% else %}
+                    <p class="text-muted text-center mb-0">No design uploaded yet.</p>
+                    {% endif %}
+                </div>
             </div>
 
-            <!-- Form Section -->
-            <div class="col-12 col-lg-6">
-                <!-- Flash messages -->
-                {% with messages = get_flashed_messages(with_categories=true) %}
-                    {% if messages %}
-                        {% for category, message in messages %}
-                            <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
-                                {{ message }}
-                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                            </div>
-                        {% endfor %}
+            <div class="card mt-3 border-secondary shadow-sm" style="background: #fefefe; width: 100%;">
+                <div class="card-body p-3">
+                    <h6 class="card-subtitle mb-2 text-muted">Project Team</h6>
+                    <ul class="list-unstyled mb-0">
+                        <li><strong>Designer:</strong>
+                            {% if project.designer %}
+                            {{ project.designer.first_name }} {{ project.designer.last_name }}
+                            {% else %}
+                            Not assigned
+                            {% endif %}
+                        </li>
+                        <li><strong>Marketeer:</strong>
+                            {% if project.marketeer %}
+                            {{ project.marketeer.first_name }} {{ project.marketeer.last_name }}
+                            {% else %}
+                            Not assigned
+                            {% endif %}
+                        </li>
+                        <li><strong>Client:</strong>
+                            {% if project.client %}
+                            {{ project.client.first_name }} {{ project.client.last_name }}
+                            {% else %}
+                            Not assigned
+                            {% endif %}
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right column: Slogan + Project Info stacked -->
+        <div class="col-12 col-md-7 d-flex flex-column gap-4">
+            <!-- Slogan card -->
+            <div class="card border-primary shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0 text-center">Marketeer's Suggested Slogan</h5>
+                </div>
+                <div class="card-body">
+                    {% if project.suggested_slogan %}
+                    <blockquote class="blockquote fs-5 fst-italic mb-0">
+                        "{{ project.suggested_slogan }}"
+                    </blockquote>
+                    {% else %}
+                    <p class="text-muted text-center mb-0">No slogan suggested yet.</p>
                     {% endif %}
-                {% endwith %}
+                </div>
+            </div>
 
-                <form method="POST" enctype="multipart/form-data" action="">
-                    {{ form.hidden_tag() }}
+            <!-- Project Info card -->
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h4 class="card-title">{{ project.campaign_name }}</h4>
+                    <p><strong>Description:</strong> {{ project.details }}</p>
 
-                    <!-- Slogan Suggestion Section -->
+                    {% if project.generated_slogan %}
+                    <p><strong>Generated Slogan:</strong> {{ project.generated_slogan }}</p>
+                    {% endif %}
+
+                    {% if project.image_url %}
+                    <p><strong>Generated Image:</strong></p>
+                    <img src="{{ project.image_url }}" class="img-fluid rounded border" alt="Generated Image">
+                    {% else %}
+                    <p><strong>Generated Image:</strong></p>
+                    <img src="https://cdn.pixabay.com/photo/2025/07/15/04/01/grapefruit-9715105_1280.jpg"
+                         class="img-fluid rounded border" alt="Generated Image">
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Form section unchanged except button styling -->
+    <div class="card shadow-sm p-4">
+        <!-- Flash messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        <form method="post" enctype="multipart/form-data"
+              action="{{ url_for('project_detail', project_id=project.id) }}">
+            {{ form.hidden_tag() }}
+
+            <div class="row">
+                {% if user_role == 'marketeer' %}
+                <div class="col-12">
                     <div class="card mb-4">
                         <div class="card-header bg-light">
                             <h5 class="mb-0">Suggest a Slogan</h5>
                         </div>
                         <div class="card-body">
                             {{ form.suggested_slogan.label(class="form-label visually-hidden") }}
-                            {{ form.suggested_slogan(class="form-control", rows=5, placeholder="Write a compelling slogan here...") }}
+                            {{ form.suggested_slogan(class="form-control", rows=5, placeholder="Write a compelling
+                            slogan here...") }}
                         </div>
                     </div>
+                </div>
 
-                    <!-- Image Upload Section -->
+                {% elif user_role == 'designer' %}
+                <div class="col-12">
                     <div class="card mb-4">
                         <div class="card-header bg-light">
                             <h5 class="mb-0">Upload Image Design</h5>
@@ -60,11 +135,14 @@
                         <div class="card-body">
                             {{ form.img_design.label(class="form-label visually-hidden") }}
                             {{ form.img_design(class="form-control") }}
+<!--                            {{form.img_design.label }}-->
                         </div>
                     </div>
+                </div>
 
-                    <!-- Status Update Section -->
-                    <div class="card mb-4">
+                {% elif user_role == 'system' %}
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100">
                         <div class="card-header bg-light">
                             <h5 class="mb-0">Update Project Status</h5>
                         </div>
@@ -73,11 +151,39 @@
                             {{ form.status(class="form-select") }}
                         </div>
                     </div>
+                </div>
 
-                    <button type="submit" class="btn btn-primary w-100">Update Project</button>
-                </form>
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100">
+                        <div class="card-header bg-light">
+                            <h5 class="mb-0">Assign Project Designer</h5>
+                        </div>
+                        <div class="card-body">
+                            {{ form.designer.label(class="form-label visually-hidden") }}
+                            {{ form.designer(class="form-select") }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100">
+                        <div class="card-header bg-light">
+                            <h5 class="mb-0">Assign Project Marketeer</h5>
+                        </div>
+                        <div class="card-body">
+                            {{ form.marketeer.label(class="form-label visually-hidden") }}
+                            {{ form.marketeer(class="form-select") }}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
             </div>
-        </div>
+
+            <div class="d-flex justify-content-center">
+                {{ form.submit(class="btn btn-primary px-5") }}
+            </div>
+
+        </form>
     </div>
 </div>
 {% endblock %}

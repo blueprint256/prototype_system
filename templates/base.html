@@ -9,7 +9,6 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet"
           integrity="sha384-LN+7fdVzj6u52u30Kp6M/trliBMCMKTyK833zpbD+pXdCLuTusPj697FH4R/5mcr" crossorigin="anonymous">
 
-    <!-- Optional: custom spacing or styling -->
     <style>
         body {
             background-color: #f8f9fa;
@@ -17,26 +16,36 @@
         main {
             padding: 2rem 1rem;
         }
+        .user-circle {
+            width: 40px;
+            height: 40px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            color: #fff;
+            background-color: #0d6efd; /* Bootstrap primary */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 50%;
+            user-select: none;
+            cursor: default;
+        }
     </style>
 </head>
 <body>
 
-<!-- Responsive Navbar -->
 <nav class="navbar navbar-expand-md navbar-light bg-white border-bottom">
     <div class="container">
-        <!-- Branding -->
         <a class="navbar-brand fw-bold" href="/">Blueprint</a>
 
-        <!-- Toggler/collapsing button for mobile -->
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar"
                 aria-controls="mainNavbar" aria-expanded="false" aria-label="Toggle navigation">
             <span class="navbar-toggler-icon"></span>
         </button>
 
         {% if current_user.is_authenticated %}
-        <!-- Collapsible content -->
         <div class="collapse navbar-collapse" id="mainNavbar">
-            <!-- Navigation links -->
             <ul class="navbar-nav me-auto mb-2 mb-md-0">
                 <li class="nav-item">
                     <a class="nav-link {% if request.endpoint == 'index' %}active{% endif %}"
@@ -56,35 +65,34 @@
                 <li class="nav-item">
                     <a class="nav-link" href="{{ url_for('add_user') }}">Settings</a>
                 </li>
-
                 <li class="nav-item">
                     <a class="nav-link" href="{{ url_for('create_project') }}">Create Project</a>
                 </li>
                 {% endif %}
             </ul>
-            {% endif %}
-            <!-- Authentication buttons -->
-            {% if current_user.is_authenticated %}
-            <div class="d-flex">
+
+            <div class="d-flex align-items-center gap-2">
+                <div class="user-circle" title="{{ current_user.first_name }} {{ current_user.last_name }}">
+                    {{ current_user.first_name[0]|upper }}{{ current_user.last_name[0]|upper }}
+                </div>
                 <a href="{{ url_for('logout') }}" class="btn btn-primary">Log out</a>
             </div>
-            {% else %}
-            <div class="d-flex">
-                <a href="{{ url_for('login') }}" class="btn btn-outline-primary me-2">Login</a>
-                <a href="{{ url_for('signup') }}" class="btn btn-primary">Sign-up</a>
-            </div>
-            {% endif %}
         </div>
+        {% else %}
+        <!-- For unauthenticated users, login/signup outside collapse so visible on all screens -->
+        <div class="d-flex ms-auto">
+            <a href="{{ url_for('login') }}" class="btn btn-outline-primary me-2">Login</a>
+            <a href="{{ url_for('signup') }}" class="btn btn-primary">Sign-up</a>
+        </div>
+        {% endif %}
     </div>
 </nav>
 
-<!-- Main Content Area -->
 <main class="container">
     {% block content %}
     {% endblock %}
 </main>
 
-<!-- Bootstrap Bundle JS -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-ndDqU0Gzau9qJ1lfW4pNLlhNTkCfHzAVBReH9diLvGRem5+R9g2FzA8ZGN954O5Q"
         crossorigin="anonymous"></script>

@@ -1,7 +1,8 @@
 from flask_wtf import FlaskForm
 from flask_wtf.file import FileAllowed
 from wtforms import StringField, SubmitField, SelectField, PasswordField, TextAreaField, FileField
-from wtforms.validators import DataRequired, Email, EqualTo, Length,Optional , URL
+from wtforms.validators import DataRequired, Email, EqualTo, Length, Optional, URL
+
 
 class UserForm(FlaskForm):
     username = StringField('Username', validators=[DataRequired()])
@@ -17,25 +18,28 @@ class UserForm(FlaskForm):
     submit = SubmitField('Add User')
 
 
-#Sign up form
+# Sign up form
 class SignUpForm(FlaskForm):
     username = StringField('Username', validators=[DataRequired(), Length(min=3)])
-    first_name=StringField('First Name',validators=[DataRequired()])
-    last_name=StringField('Last Name',validators=[DataRequired()])
+    first_name = StringField('First Name', validators=[DataRequired()])
+    last_name = StringField('Last Name', validators=[DataRequired()])
     email = StringField('Email', validators=[DataRequired(), Email()])
     password = PasswordField('Password', validators=[DataRequired(), Length(min=6)])
     confirm_password = PasswordField('Confirm Password', validators=[DataRequired(), EqualTo('password')])
     submit = SubmitField('Sign Up')
+
 
 class LoginForm(FlaskForm):
     email = StringField('Email', validators=[DataRequired(), Email()])
     password = PasswordField('Password', validators=[DataRequired()])
     submit = SubmitField('Login')
 
+
 class FeedbackForm(FlaskForm):
     campaign_title = StringField('Campaign Title', validators=[DataRequired(), Length(min=3, max=100)])
     details = TextAreaField('Product & Campaign Details', validators=[DataRequired(), Length(min=10)])
     submit = SubmitField('Submit Feedback')
+
 
 class ProjectForm(FlaskForm):
     campaign_name = StringField('Campaign Name', validators=[DataRequired()])
@@ -50,6 +54,7 @@ class ProjectForm(FlaskForm):
 
     submit = SubmitField('Create Project')
 
+
 class ChangePasswordForm(FlaskForm):
     email = StringField('Email', validators=[DataRequired(), Email()])
     current_password = PasswordField('Current Password', validators=[DataRequired()])
@@ -60,12 +65,16 @@ class ChangePasswordForm(FlaskForm):
     ])
     submit = SubmitField('Update Password')
 
+
 class ProjectUpdateForm(FlaskForm):
-    suggested_slogan = TextAreaField('Suggested Slogan')
+    suggested_slogan = TextAreaField('Suggested Slogan',validators=[Optional()])
     img_design = FileField('Upload Design Image', validators=[FileAllowed(['jpg', 'jpeg', 'png'])])
     status = SelectField('Project Status', choices=[
+        ('select', 'Select'),
         ('pending', 'Pending'),
         ('in progress', 'In Progress'),
         ('finished', 'Finished')
-    ])
+    ],validators=[Optional()])
+    designer = SelectField("Project Designer", choices=[],validators=[Optional()])
+    marketeer = SelectField("Project Marketeer", choices=[],validators=[Optional()])
     submit = SubmitField('Update')
