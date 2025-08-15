@@ -1,177 +1,163 @@
 {% extends "base.html" %}
 
 {% block content %}
-<div class="container my-4">
-    <h2 class="mb-4 text-center">Project Sheet</h2>
+<div class="container my-5 pt-5">
+    <h2 class="display-5 fw-bold text-primary text-center mb-5">Project Sheet</h2>
 
-    <form method="POST" action="{{ url_for('create_project') }}">
-        <div class="table-responsive">
-            <table class="table table-bordered table-hover align-middle">
-                <thead class="table-light">
-                <tr>
-                    <th>#</th>
-                    <th>Campaign Name</th>
-                    <th>Client</th>
-                    <th>Details</th>
-                    <th>Image URL</th>
-                    {% if current_user.role == "system" %}
-                    <th>Designer</th>
-                    <th>Marketeer</th>
-                    {% endif %}
-
-                    <th>Suggested Slogan</th>
-                    <th>Action</th>
-                </tr>
-                </thead>
-                <tbody>
-
-                <!-- Hardcoded example rows -->
-                <tr>
-                    <td>1</td>
-                    <td>Eco Shoes Launch</td>
-                    <td>
-                        <select class="form-select" name="client_hardcoded_1">
-                            <option selected>Client Corp</option>
-                            <option>HomeTech Ltd</option>
-                            <option>BeautyWorks</option>
-                        </select>
-                    </td>
-                    <td>Launching eco-friendly sneakers for summer 2025...</td>
-
-                    <td><a href="https://via.placeholder.com/80" target="_blank" rel="noopener noreferrer">View</a></td>
-                    {% if current_user.role == "system" %}
-                    <td>
-                        <select class="form-select" name="designer_hardcoded_1">
-                            <option selected>Alice Johnson</option>
-                            <option>Bob Lee</option>
-                            <option>Clara Martinez</option>
-                        </select>
-                    </td>
-                    <td>
-                        <select class="form-select" name="marketeer_hardcoded_1">
-                            <option selected>Mark Smith</option>
-                            <option>Jenna Davis</option>
-                            <option>Timothy Green</option>
-                        </select>
-                    </td>
-                    {% endif %}
-
-                    <td>Step Lightly, Live Green!</td>
-                    <td>
-                        <button class="btn btn-sm btn-primary" disabled>Update</button>
-                    </td>
-                </tr>
-
-
-                <!-- Dynamic project rows -->
-                {% if projects %}
-                {% for project in projects %}
-                <tr>
-                    <td>{{ loop.index + 3 }}</td>
-                    <td><input type="text" class="form-control" name="campaign_name_{{ project.id }}"
-                               value="{{ project.campaign_name }}"></td>
-                    <td><textarea class="form-control" name="details_{{ project.id }}"
-                                  rows="2">{{ project.details }}</textarea></td>
-                    <td><input type="text" class="form-control" name="slogan_{{ project.id }}"
-                               value="{{ project.generated_slogan or '' }}"></td>
-                    <td>
-                        {% if project.image_url %}
-                        <a href="{{ project.image_url }}" target="_blank" rel="noopener noreferrer">View</a>
-                        {% else %}
-                        —
-                        {% endif %}
-                    </td>
-                    <td>
-                        <select class="form-select" name="designer_{{ project.id }}">
-                            <option value="">-- None --</option>
-                            {% for user in designers %}
-                            <option value="{{ user.id }}" {% if project.designer and user.id== project.designer.id
-                                    %}selected{% endif %}>{{ user.first_name }} {{ user.last_name }}
-                            </option>
+    <form method="POST" action="{{ url_for('create_project') }}" enctype="multipart/form-data">
+        <div class="card shadow-lg border-0 rounded-3">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover table-bordered align-middle">
+                        <thead class="table-dark">
+                            <tr>
+                                <th scope="col" class="py-3 px-4">ID</th>
+                                <th scope="col" class="py-3 px-4">Campaign</th>
+                                <th scope="col" class="py-3 px-4">Client</th>
+                                <th scope="col" class="py-3 px-4">Details</th>
+                                <th scope="col" class="py-3 px-4">Image</th>
+                                {% if current_user.role == "system" %}
+                                <th scope="col" class="py-3 px-4">Designer</th>
+                                <th scope="col" class="py-3 px-4">Marketeer</th>
+                                {% endif %}
+                                <th scope="col" class="py-3 px-4">Slogan</th>
+                                <th scope="col" class="py-3 px-4">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Dynamic project rows -->
+                            {% if projects %}
+                            {% for project in projects %}
+                            <tr>
+                                <td class="py-3 px-4">{{ loop.index }}</td>
+                                <td class="py-3 px-4">
+                                    <p class="mb-0 fw-medium">{{ project.campaign_name }}</p>
+                                </td>
+                                <td class="py-3 px-4">
+                                    <p class="mb-0 fw-medium">{{ project.client.first_name or "TBC" }}</p>
+                                </td>
+                                <td class="py-3 px-4">
+                                    <p class="mb-0 fw-medium text-truncate" style="max-width: 200px;">{{ project.details[0:20] or "To be input" }}</p>
+                                </td>
+                                <td class="py-3 px-4">
+                                    {% if project.img_design %}
+                                    <a href="{{ project.img_design }}" target="_blank" rel="noopener noreferrer"
+                                       class="text-primary fw-medium text-decoration-underline">View</a>
+                                    {% else %}
+                                    <span class="text-muted">—</span>
+                                    {% endif %}
+                                </td>
+                                {% if current_user.role == "system" %}
+                                <td class="py-3 px-4">
+                                    <select name="designer_{{ project.id }}"
+                                            class="form-select form-select-sm border-secondary-subtle">
+                                        <option value="">Select Designer</option>
+                                        {% for user in designers %}
+                                        <option value="{{ user.id }}" {% if project.designer and user.id == project.designer.id %}selected{% endif %}>
+                                            {{ user.first_name }} {{ user.last_name }}
+                                        </option>
+                                        {% endfor %}
+                                    </select>
+                                </td>
+                                <td class="py-3 px-4">
+                                    <select name="marketeer_{{ project.id }}"
+                                            class="form-select form-select-sm border-secondary-subtle">
+                                        <option value="">Select Marketeer</option>
+                                        {% for user in marketeers %}
+                                        <option value="{{ user.id }}" {% if project.marketeer and user.id == project.marketeer.id %}selected{% endif %}>
+                                            {{ user.first_name }} {{ user.last_name }}
+                                        </option>
+                                        {% endfor %}
+                                    </select>
+                                </td>
+                                {% endif %}
+                                <td class="py-3 px-4">
+                                    <p class="mb-0 fw-medium text-truncate" style="max-width: 200px;">{{ project.generated_slogan }}</p>
+                                </td>
+                                <td class="py-3 px-4">
+                                    <div class="d-flex gap-2">
+                                        <button type="submit" name="action" value="update_{{ project.id }}"
+                                                class="btn btn-sm btn-primary fw-medium">
+                                            Update
+                                        </button>
+                                        {% if current_user.role == "system" %}
+                                        <button type="submit" name="action" value="delete_{{ project.id }}"
+                                                class="btn btn-sm btn-danger fw-medium">
+                                            Delete
+                                        </button>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
                             {% endfor %}
-                        </select>
-                    </td>
-                    <td>
-                        <select class="form-select" name="marketeer_{{ project.id }}">
-                            <option value="">-- None --</option>
-                            {% for user in marketeers %}
-                            <option value="{{ user.id }}" {% if project.marketeer and user.id== project.marketeer.id
-                                    %}selected{% endif %}>{{ user.first_name }} {{ user.last_name }}
-                            </option>
-                            {% endfor %}
-                        </select>
-                    </td>
-                    <td>
-                        <select class="form-select" name="client_{{ project.id }}">
-                            <option value="">-- None --</option>
-                            {% for user in clients %}
-                            <option value="{{ user.id }}" {% if project.client and user.id== project.client.id
-                                    %}selected{% endif %}>{{ user.first_name }} {{ user.last_name }}
-                            </option>
-                            {% endfor %}
-                        </select>
-                    </td>
-                    <td>
-                        <button type="submit" name="action" value="update_{{ project.id }}"
-                                class="btn btn-sm btn-primary">Update
-                        </button>
-                        <button type="submit" name="action" value="delete_{{ project.id }}"
-                                class="btn btn-sm btn-danger">Delete
-                        </button>
-                    </td>
-                </tr>
-                {% endfor %}
-                {% else %}
-                <tr>
-                    <td colspan="9" class="text-center text-muted">No dynamic projects available.</td>
-                </tr>
-                {% endif %}
+                            {% else %}
+                            <tr>
+                                <td colspan="{% if current_user.role == 'system' %}9{% else %}7{% endif %}"
+                                    class="py-4 px-4 text-center text-muted">
+                                    No projects available.
+                                </td>
+                            </tr>
+                            {% endif %}
 
-                <!-- Last row for adding new project -->
-                <tr class="table-success">
-                    <td>New</td>
-                    <td><input type="text" class="form-control" name="new_campaign_name" placeholder="Campaign Name"
-                               required></td>
-                    <td>
-                        <select class="form-select" name="new_client" required>
-                            <option value="">Select Client</option>
-                            {% for user in clients %}
-                            <option value="{{ user.id }}">{{ user.first_name }} {{ user.last_name }}</option>
-                            {% endfor %}
-                        </select>
-                    </td>
-                    <td><textarea class="form-control" name="new_details" rows="2" placeholder="Details"></textarea>
-                    </td>
-                    <td><input type="file" class="form-control" name="new_image_url" placeholder="Upload"></td>
-
-                    <td><input type="text" class="form-control" name="new_slogan" placeholder="Suggested slogan"></td>
-                    {% if current_user.role == "system" %}
-                    <td>
-                        <select class="form-select" name="new_designer" required>
-                            <option value="">Select Designer</option>
-                            {% for user in designers %}
-                            <option value="{{ user.id }}">{{ user.first_name }} {{ user.last_name }}</option>
-                            {% endfor %}
-                        </select>
-                    </td>
-
-                    <td>
-                        <select class="form-select" name="new_marketeer" required>
-                            <option value="">Select Marketeer</option>
-                            {% for user in marketeers %}
-                            <option value="{{ user.id }}">{{ user.first_name }} {{ user.last_name }}</option>
-                            {% endfor %}
-                        </select>
-                    </td>
-                    {% endif %}
-                    <td>
-                        <button type="submit" name="action" value="add" class="btn btn-sm btn-success">Add Project
-                        </button>
-                    </td>
-                </tr>
-
-                </tbody>
-            </table>
+                            <!-- New project row -->
+                            <tr class="table-success">
+                                <td class="py-3 px-4">New</td>
+                                <td class="py-3 px-4">
+                                    <input type="text" name="new_campaign_name" placeholder="Campaign Name"
+                                           class="form-control form-control-sm border-secondary-subtle" required>
+                                </td>
+                                <td class="py-3 px-4">
+                                    <select name="new_client"
+                                            class="form-select form-select-sm border-secondary-subtle" required>
+                                        <option value="">Select Client</option>
+                                        {% for user in clients %}
+                                        <option value="{{ user.id }}">{{ user.first_name }} {{ user.last_name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </td>
+                                <td class="py-3 px-4">
+                                    <textarea name="new_details" rows="2" placeholder="Details"
+                                              class="form-control form-control-sm border-secondary-subtle"></textarea>
+                                </td>
+                                <td class="py-3 px-4">
+                                    <input type="file" name="new_image_url"
+                                           class="form-control form-control-sm border-secondary-subtle">
+                                </td>
+                                {% if current_user.role == "system" %}
+                                <td class="py-3 px-4">
+                                    <select name="new_designer"
+                                            class="form-select form-select-sm border-secondary-subtle" required>
+                                        <option value="">Select Designer</option>
+                                        {% for user in designers %}
+                                        <option value="{{ user.id }}">{{ user.first_name }} {{ user.last_name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </td>
+                                <td class="py-3 px-4">
+                                    <select name="new_marketeer"
+                                            class="form-select form-select-sm border-secondary-subtle" required>
+                                        <option value="">Select Marketeer</option>
+                                        {% for user in marketeers %}
+                                        <option value="{{ user.id }}">{{ user.first_name }} {{ user.last_name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </td>
+                                {% endif %}
+                                <td class="py-3 px-4">
+                                    <input type="text" name="new_slogan" placeholder="Suggested Slogan"
+                                           class="form-control form-control-sm border-secondary-subtle">
+                                </td>
+                                <td class="py-3 px-4">
+                                    <button type="submit" name="action" value="add"
+                                            class="btn btn-sm btn-success fw-medium">
+                                        Add Project
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
         </div>
     </form>
 </div>
